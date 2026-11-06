@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" width="320" height="180">
+  <!-- Outer Container -->
+  <g transform="translate(10, 10)">
+    <!-- Rounded Box Border -->
+    <rect x="35" y="10" width="230" height="110" rx="18" ry="18" fill="#005BAC" stroke="#FFFFFF" stroke-width="6"/>
+
+    <!-- Hindi Text: एनटीपीसी -->
+    <text x="150" y="52" font-family="'Arial Unicode MS', 'Noto Sans Devanagari', 'Mukta', sans-serif" font-weight="900" font-size="28" fill="#FFFFFF" text-anchor="middle" letter-spacing="2">एनटीपीसी</text>
+
+    <!-- English Text: NTPC -->
+    <text x="150" y="98" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-style="italic" font-weight="900" font-size="44" fill="#FFFFFF" text-anchor="middle" letter-spacing="3">NTPC</text>
+
+    <!-- Tagline Text: A Maharatna Company -->
+    <text x="150" y="148" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-weight="700" font-size="17" fill="#FFFFFF" text-anchor="middle" letter-spacing="0.5">A Maharatna Company</text>
+  </g>
+</svg>

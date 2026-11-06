@@ -1,0 +1,75 @@
+# Next.js & Node Dependencies
+node_modules/
+/.pnp
+.pnp.js
+
+# Next.js Build & Outputs
+/.next/
+/out/
+build/
+dist/
+
+# TypeScript & Cache
+*.tsbuildinfo
+next-env.d.ts.bak
+.cache/
+
+# Environment Variables & Secrets
+# Ignore all .env and .env.* files except .env.example
+.env
+.env.*
+!.env.example
+
+# Database Backups & Dumps (Keep prisma/migrations/ intact)
+/backups/
+*.dump
+*.bak
+*.backup
+*.sql
+!prisma/migrations/**/*.sql
+
+# Scratch, Temporary & Debug Scripts
+/scratch/
+scratch_*.js
+scratch_*.ts
+scratch_*.mjs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Test & Coverage Outputs
+/coverage/
+.nyc_output/
+
+# Deployment & Serverless Platforms
+.vercel/
+.serverless/
+
+# Uploads & Private Document Storage Directories (if used for local storage)
+/uploads/
+/public/uploads/
+/storage/
+eng.traineddata
+
+# Security & Private Credentials
+*.pem
+*.key
+*.cert
+*.crt
+*.pfx
+*.p12
+*.keystore
+
+# OS & Editor Specific Files
+.DS_Store
+Thumbs.db
+ehthumbs.db
+[Dd]esktop.ini
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
+*.sublime-project
+*.sublime-workspace

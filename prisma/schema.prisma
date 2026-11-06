@@ -1,0 +1,552 @@
+// NML Electric IMS Prisma Schema
+// PostgreSQL Only
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  STORE_MANAGER
+  STORE_OPERATOR
+  VIEWER
+}
+
+model User {
+  id           String            @id @default(uuid())
+  employeeId   String            @unique
+  name         String
+  email        String            @unique
+  passwordHash String
+  department   String
+  role         Role              @default(VIEWER)
+  isActive     Boolean           @default(true)
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+  requests     MaterialRequest[] @relation("UserRequests")
+
+  @@index([employeeId])
+  @@index([email])
+}
+
+model PendingRegistration {
+  id              String   @id @default(uuid())
+  employeeId      String   @unique
+  name            String
+  email           String   @unique
+  passwordHash    String
+  department      String
+  status          String   @default("PENDING") // PENDING, APPROVED, REJECTED
+  rejectionReason String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([status])
+}
+
+model CategoryNode {
+  id             String                    @id @default(uuid())
+  name           String
+  parentId       String?
+  parent         CategoryNode?             @relation("NodeChildren", fields: [parentId], references: [id], onDelete: Cascade)
+  children       CategoryNode[]            @relation("NodeChildren")
+  level          Int                       @default(0) // 0=Top, 1=Cat1, 2=Cat2, 3=Cat3, 4=Cat4, 5=Cat5
+  sortOrder      Int                       @default(0)
+  isActive       Boolean                   @default(true)
+  createdAt      DateTime                  @default(now())
+  updatedAt      DateTime                  @updatedAt
+  specifications SpecificationDefinition[]
+
+  @@index([parentId])
+  @@index([level])
+  @@index([isActive])
+}
+
+model SpecificationDefinition {
+  id                 String                       @id @default(uuid())
+  categoryNodeId     String
+  categoryNode       CategoryNode                 @relation(fields: [categoryNodeId], references: [id], onDelete: Cascade)
+  name               String // e.g. "No of Core", "Size"
+  label              String
+  dataType           String                       @default("SELECT") // SELECT, TEXT, NUMBER
+  required           Boolean                      @default(false)
+  sortOrder          Int                          @default(0)
+  isActive           Boolean                      @default(true)
+  options            SpecificationOption[]
+  itemSpecifications InventoryItemSpecification[]
+  createdAt          DateTime                     @default(now())
+  updatedAt          DateTime                     @updatedAt
+
+  @@index([categoryNodeId])
+}
+
+model SpecificationOption {
+  id                      String                  @id @default(uuid())
+  specificationDefinitionId String
+  specificationDefinition SpecificationDefinition @relation(fields: [specificationDefinitionId], references: [id], onDelete: Cascade)
+  value                   String
+  sortOrder               Int                     @default(0)
+  isActive                Boolean                 @default(true)
+
+  @@index([specificationDefinitionId])
+}
+
+model InventoryItem {
+  id                   String    @id @default(uuid())
+  materialRegisterSerialNo String?
+  itemCode             String
+  itemName             String
+  category             String
+  category1            String?
+  category2            String?
+  category3            String?
+  category4            String?
+  category5            String?
+  categoryOther        String?
+  category1Other       String?
+  category2Other       String?
+  category3Other       String?
+  category4Other       String?
+  category5Other       String?
+  description          String?
+  specificationSummary String?
+  unit                 String
+  location             String
+  subLocation          String?
+  quantity             Float     @default(0)
+  minimumStock         Float     @default(0)
+  maximumStock         Float     @default(0)
+  manufacturer         String?
+  modelNumber          String?
+  partNumber           String?
+  countryOfOrigin      String?
+  supplierName         String?
+  supplierContact      String?
+  poReference          String?
+  purchasePrice        Float?
+  sellingPrice         Float?
+  purchaseDate         DateTime?
+  qrCode               String?
+  barcode              String?
+  status               String    @default("IN_STOCK") // IN_STOCK, LOW_STOCK, OUT_OF_STOCK
+  createdBy            String
+  updatedBy            String?
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+
+  specifications    InventoryItemSpecification[]
+  transactions      StockTransaction[]
+  requestItems      MaterialRequestItem[]
+  transferItems     TransferItem[]
+  returns           MaterialReturn[]
+  verificationItems PhysicalVerificationItem[]
+  adjustments       StockAdjustment[]
+
+  @@unique([itemCode, location])
+  @@index([itemCode])
+  @@index([materialRegisterSerialNo])
+  @@index([category])
+  @@index([status])
+  @@index([location])
+}
+
+model InventoryItemSpecification {
+  id                      String                  @id @default(uuid())
+  itemId                  String
+  item                    InventoryItem           @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  specificationDefinitionId String
+  specificationDefinition SpecificationDefinition @relation(fields: [specificationDefinitionId], references: [id], onDelete: Cascade)
+  value                   String
+
+  @@index([itemId])
+  @@index([specificationDefinitionId])
+}
+
+model StockTransaction {
+  id              String        @id @default(uuid())
+  itemId          String
+  item            InventoryItem @relation(fields: [itemId], references: [id], onDelete: Restrict)
+  transactionType String // IN, OUT
+  quantity        Float
+  balanceBefore   Float
+  balanceAfter    Float
+  referenceNumber String?
+  issuedTo        String?
+  department      String?
+  purpose         String?
+  remarks         String?
+  createdBy                String
+  createdAt                DateTime              @default(now())
+  transactionDate          DateTime?
+  actualTransactionDate    DateTime?
+  materialRegisterSerialNo String?
+
+  requestId       String?
+  request         MaterialRequest?      @relation(fields: [requestId], references: [id], onDelete: SetNull)
+  transferId      String?
+  transfer        Transfer?             @relation(fields: [transferId], references: [id], onDelete: SetNull)
+  returnId        String?
+  materialReturn  MaterialReturn?       @relation(fields: [returnId], references: [id], onDelete: SetNull)
+  verificationId  String?
+  verification    PhysicalVerification? @relation(fields: [verificationId], references: [id], onDelete: SetNull)
+  adjustmentId    String?
+  adjustment      StockAdjustment?      @relation(fields: [adjustmentId], references: [id], onDelete: SetNull)
+  returns         MaterialReturn[]      @relation("StockTransactionReturns")
+
+  @@index([itemId])
+  @@index([transactionType])
+  @@index([createdAt])
+  @@index([transactionDate])
+  @@index([actualTransactionDate])
+  @@index([materialRegisterSerialNo])
+  @@index([itemId, createdAt])
+}
+
+model AuditLog {
+  id        String   @id @default(uuid())
+  userId    String?
+  userName  String
+  userRole  String?
+  action    String
+  entity    String
+  entityId  String?
+  oldValue  String?  @db.Text
+  newValue  String?  @db.Text
+  ipAddress String?
+  createdAt DateTime @default(now())
+
+  @@index([action])
+  @@index([entity])
+  @@index([createdAt])
+}
+
+model Notification {
+  id        String   @id @default(uuid())
+  userId    String?
+  title     String
+  message   String
+  type      String // PENDING_APPROVAL, LOW_STOCK, STOCK_EVENT, SYSTEM
+  isRead    Boolean  @default(false)
+  entity    String?
+  entityId  String?
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([isRead])
+  @@index([userId, isRead, createdAt])
+}
+
+model LocationMaster {
+  id       String  @id @default(uuid())
+  name     String  @unique
+  isActive Boolean @default(true)
+}
+
+model UnitMaster {
+  id       String  @id @default(uuid())
+  name     String  @unique
+  symbol   String
+  isActive Boolean @default(true)
+}
+
+model DocumentSequence {
+  prefix     String   @id
+  currentVal Int      @default(0)
+  updatedAt  DateTime @updatedAt
+}
+
+model MaterialRequest {
+  id              String                @id @default(uuid())
+  requestNumber   String                @unique
+  requesterId     String
+  requester       User                  @relation("UserRequests", fields: [requesterId], references: [id])
+  department      String
+  location        String
+  purpose         String?
+  priority        String                @default("MEDIUM") // LOW, MEDIUM, HIGH, URGENT
+  status          String                @default("PENDING") // PENDING, APPROVED, REJECTED, PARTIALLY_ISSUED, ISSUED, CANCELLED
+  rejectionReason String?
+  approvedBy      String?
+  approvedAt      DateTime?
+  createdAt       DateTime              @default(now())
+  updatedAt       DateTime              @updatedAt
+  items           MaterialRequestItem[]
+  transactions    StockTransaction[]
+
+  @@index([requesterId])
+  @@index([status])
+  @@index([createdAt])
+  @@index([requesterId, status, createdAt])
+}
+
+model MaterialRequestItem {
+  id           String          @id @default(uuid())
+  requestId    String
+  request      MaterialRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  itemId       String
+  item         InventoryItem   @relation(fields: [itemId], references: [id], onDelete: Restrict)
+  requestedQty Float
+  approvedQty  Float?
+  issuedQty    Float           @default(0)
+  remarks      String?
+
+  @@index([requestId])
+  @@index([itemId])
+}
+
+model Transfer {
+  id                  String             @id @default(uuid())
+  transferNumber      String             @unique
+  sourceLocation      String
+  destinationLocation String
+  status              String             @default("PENDING") // PENDING, APPROVED, IN_TRANSIT, RECEIVED, REJECTED, CANCELLED
+  requestedBy         String
+  approvedBy          String?
+  approvedAt          DateTime?
+  dispatchedBy        String?
+  dispatchedAt        DateTime?
+  receivedBy          String?
+  receivedAt          DateTime?
+  remarks             String?
+  createdAt           DateTime           @default(now())
+  updatedAt           DateTime           @updatedAt
+  items               TransferItem[]
+  transactions        StockTransaction[]
+
+  @@index([status])
+  @@index([sourceLocation])
+  @@index([destinationLocation])
+  @@index([status, createdAt])
+}
+
+model TransferItem {
+  id            String        @id @default(uuid())
+  transferId    String
+  transfer      Transfer      @relation(fields: [transferId], references: [id], onDelete: Cascade)
+  itemId        String
+  item          InventoryItem @relation(fields: [itemId], references: [id], onDelete: Restrict)
+  quantity      Float
+  dispatchedQty Float         @default(0)
+  receivedQty   Float         @default(0)
+  remarks       String?
+
+  @@index([transferId])
+  @@index([itemId])
+}
+
+model MaterialReturn {
+  id                 String            @id @default(uuid())
+  returnNumber       String            @unique
+  itemId             String
+  item               InventoryItem     @relation(fields: [itemId], references: [id], onDelete: Restrict)
+  quantity           Float
+  returnedBy         String
+  department         String
+  condition          String            @default("GOOD") // GOOD, DAMAGED, DEFECTIVE, NEEDS_REPAIR
+  status             String            @default("PENDING_INSPECTION") // PENDING_INSPECTION, RETURNED_TO_STOCK, SCRAPPED, REJECTED
+  verifiedBy         String?
+  verifiedAt         DateTime?
+  remarks            String?
+  createdAt          DateTime          @default(now())
+  updatedAt          DateTime          @updatedAt
+  stockTransactionId String?
+  stockTransaction   StockTransaction? @relation("StockTransactionReturns", fields: [stockTransactionId], references: [id], onDelete: SetNull)
+  transactions       StockTransaction[]
+
+  @@index([itemId])
+  @@index([status])
+  @@index([createdAt])
+}
+
+model PhysicalVerification {
+  id                 String                     @id @default(uuid())
+  verificationNumber String                     @unique
+  location           String
+  status             String                     @default("DRAFT") // DRAFT, SUBMITTED, APPROVED, REJECTED, COMPLETED, CANCELLED
+  startedBy          String                     @default("")
+  verifiedBy         String
+  approvedBy         String?
+  approvedAt         DateTime?
+  rejectionReason    String?
+  totalItemsCount    Int                        @default(0)
+  totalVarianceCount Int                        @default(0)
+  createdAt          DateTime                   @default(now())
+  updatedAt          DateTime                   @updatedAt
+  items              PhysicalVerificationItem[]
+  adjustments        StockAdjustment[]
+  transactions       StockTransaction[]
+
+  @@index([location])
+  @@index([status])
+  @@index([location, createdAt])
+}
+
+model PhysicalVerificationItem {
+  id             String               @id @default(uuid())
+  verificationId String
+  verification   PhysicalVerification @relation(fields: [verificationId], references: [id], onDelete: Cascade)
+  itemId         String
+  item           InventoryItem        @relation(fields: [itemId], references: [id], onDelete: Restrict)
+  systemQty      Float
+  physicalQty    Float
+  variance       Float                // physicalQty - systemQty
+  unit           String?
+  status         String               @default("MATCHED") // MATCHED, VARIANCE_PENDING, ADJUSTED
+  remarks        String?
+  adjustments    StockAdjustment[]
+
+  @@index([verificationId])
+  @@index([itemId])
+}
+
+
+model StockAdjustment {
+  id                 String                    @id @default(uuid())
+  adjustmentNumber   String                    @unique
+  verificationId     String?
+  verification       PhysicalVerification?     @relation(fields: [verificationId], references: [id], onDelete: SetNull)
+  verificationItemId String?
+  verificationItem   PhysicalVerificationItem? @relation(fields: [verificationItemId], references: [id], onDelete: SetNull)
+  itemId             String
+  item               InventoryItem             @relation(fields: [itemId], references: [id], onDelete: Restrict)
+  location           String
+  systemQty          Float
+  physicalQty        Float
+  adjustmentQty      Float                     // physicalQty - systemQty
+  reason             String
+  remarks            String?
+  status             String                    @default("PENDING") // PENDING, APPROVED, REJECTED, COMPLETED, CANCELLED
+  requestedBy        String
+  approvedBy         String?
+  approvedAt         DateTime?
+  rejectedBy         String?
+  rejectedAt         DateTime?
+  rejectionReason    String?
+  createdAt          DateTime                  @default(now())
+  updatedAt          DateTime                  @updatedAt
+  transactions       StockTransaction[]
+
+  @@index([verificationId])
+  @@index([itemId])
+  @@index([location])
+  @@index([status])
+  @@index([createdAt])
+}
+
+model ApprovalRequest {
+  id              String    @id @default(uuid())
+  approvalNumber  String    @unique
+  entityType      String    // TRANSFER_APPROVAL, STOCK_ADJUSTMENT_APPROVAL, PHYSICAL_VERIFICATION_APPROVAL
+  entityId        String
+  actionType      String    // TRANSFER_APPROVE, STOCK_ADJUSTMENT_APPROVE, PHYSICAL_VERIFICATION_APPROVE
+  status          String    @default("PENDING") // PENDING, APPROVED, REJECTED, CANCELLED
+  requestedBy     String
+  requestedById   String?
+  requestedAt     DateTime  @default(now())
+  reviewedBy      String?
+  reviewedById    String?
+  reviewedAt      DateTime?
+  rejectionReason String?
+  location        String
+  metadata        String?   @db.Text
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@index([status])
+  @@index([entityType])
+  @@index([entityId])
+  @@index([requestedBy])
+  @@index([location])
+  @@index([createdAt])
+  @@index([status, createdAt])
+}
+
+model StockImportBatch {
+  id            String            @id @default(uuid())
+  batchNumber   String            @unique
+  fileName      String
+  fileType      String            // EXCEL, CSV, IMAGE
+  sheetName     String?
+  totalRows     Int               @default(0)
+  processedRows Int               @default(0)
+  postedRows    Int               @default(0)
+  skippedRows   Int               @default(0)
+  failedRows    Int               @default(0)
+  status        String            @default("STAGING") // STAGING, IN_PROGRESS, COMPLETED, CANCELLED
+  isBalanceSheet Boolean          @default(false)
+  operatorId    String?
+  operatorName  String
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+  items         StockImportItem[]
+
+  @@index([status])
+  @@index([createdAt])
+}
+
+model StockImportItem {
+  id                 String           @id @default(uuid())
+  batchId            String
+  batch              StockImportBatch @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  rowNumber          Int
+  sourceRef          String?          // e.g. "Row 2", "Page 1 - Item 3"
+  rawText            String?          @db.Text
+  ocrConfidence      Float?
+
+  // Extracted raw fields
+  extractedItemCode  String?
+  extractedItemName  String?
+  extractedCategory  String?
+  extractedQty       Float?
+  extractedUnit      String?
+  extractedSpecs     String?          @db.Text
+  extractedLocation  String?
+  extractedSerialNo  String?
+
+  // Verified / edited fields
+  targetItemId       String?
+  verifiedItemCode   String?
+  verifiedItemName   String?
+  verifiedCategory   String?
+  verifiedCategory1  String?
+  verifiedCategory2  String?
+  verifiedCategory3  String?
+  verifiedCategory4  String?
+  verifiedCategory5  String?
+  verifiedQty        Float?
+  verifiedUnit       String?
+  verifiedLocation   String?
+  verifiedSpecs      String?          @db.Text
+  verifiedSerialNo   String?
+  referenceNumber    String?
+  remarks            String?
+
+  // Match info
+  matchStatus        String           @default("UNMATCHED") // EXACT_CODE, EXACT_NAME, FUZZY, NEW_ITEM, UNMATCHED, AMBIGUOUS
+  matchConfidence    Float            @default(0)
+  matchedItemDetails String?          @db.Text
+
+  // Workflow status
+  status             String           @default("NEEDS_REVIEW") // NEEDS_REVIEW, MISSING_REQUIRED_DATA, MATCH_CONFIRMATION_REQUIRED, READY_TO_POST, POSTED, SKIPPED, FAILED
+  validationErrors   String?          @db.Text
+
+  // Execution tracking & Idempotency
+  transactionId      String?
+  balanceBefore      Float?
+  balanceAfter       Float?
+  idempotencyKey     String           @unique
+  postedAt           DateTime?
+  errorMessage       String?          @db.Text
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
+
+  @@index([batchId])
+  @@index([status])
+  @@index([idempotencyKey])
+  @@index([verifiedSerialNo])
+}

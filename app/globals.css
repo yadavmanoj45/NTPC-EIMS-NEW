@@ -1,0 +1,563 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-slate-100 text-slate-800 antialiased font-sans transition-colors duration-200;
+  }
+
+  .dark body {
+    @apply bg-slate-950 text-slate-100;
+  }
+}
+
+/* SCADA Control Room Background Technical Grid Pattern */
+.scada-grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+.scada-grid-bg-dark {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+.scada-grid-bg-light {
+  background-image:
+    linear-gradient(to right, rgba(15, 23, 42, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 23, 42, 0.04) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+/* Input Focus SCADA Glow Utility */
+.scada-input-focus:focus {
+  outline: none;
+  border-color: #0891b2;
+  box-shadow: 0 0 0 3px rgba(8, 145, 178, 0.15);
+}
+
+/* Button Press Active Micro-Interaction */
+.scada-btn-press {
+  transition: transform 0.15s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.scada-btn-press:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+/* Card Elevated SCADA Hover */
+.scada-card-hover {
+  transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.scada-card-hover:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px -4px rgba(15, 23, 42, 0.08);
+}
+
+/* QR / Barcode Laser Scanline Animation */
+@keyframes laserScan {
+  0% {
+    top: 5%;
+    opacity: 0.2;
+  }
+  50% {
+    opacity: 0.9;
+  }
+  100% {
+    top: 95%;
+    opacity: 0.2;
+  }
+}
+
+.animate-laser-scan {
+  animation: laserScan 2.5s ease-in-out infinite alternate;
+}
+
+/* Soft Amber Low Stock Breathing Pulse */
+@keyframes softPulseAmber {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.4);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgba(245, 158, 11, 0);
+  }
+}
+
+.animate-soft-amber-pulse {
+  animation: softPulseAmber 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+/* Soft Emerald Operational Status Breathing Pulse */
+@keyframes softPulseEmerald {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.5);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgba(16, 185, 129, 0);
+  }
+}
+
+.animate-soft-emerald-pulse {
+  animation: softPulseEmerald 2.5s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+/* Stock Transaction Confirmation Badges Slide Up / Down Animation */
+@keyframes slideUpFade {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-slide-up {
+  animation: slideUpFade 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Page / Section Smooth Fade & Subtle Slide */
+@keyframes pageEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-page-enter {
+  animation: pageEnter 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Custom Scrollbar Styles */
+.custom-scrollbar::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: rgba(15, 23, 42, 0.1);
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.4);
+  border-radius: 4px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 0.7);
+  border-radius: 4px;
+}
+
+@keyframes subtleZoom {
+  0% {
+    transform: scale(1);
+  }
+  100% {
+    transform: scale(1.035);
+  }
+}
+
+.animate-subtle-zoom {
+  animation: subtleZoom 25s ease-in-out infinite alternate;
+}
+
+/* Premium SCADA Heading Reveal */
+@keyframes headingReveal {
+  0% {
+    opacity: 0;
+    filter: blur(8px);
+    transform: translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    filter: blur(0);
+    transform: translateY(0);
+  }
+}
+
+.scada-heading-reveal {
+  animation: headingReveal 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* NML Branding Text Reveal */
+@keyframes brandingReveal {
+  0% {
+    opacity: 0;
+    letter-spacing: 0.15em;
+    filter: blur(6px);
+  }
+  100% {
+    opacity: 1;
+    letter-spacing: normal;
+    filter: blur(0);
+  }
+}
+
+.nml-branding-reveal {
+  animation: brandingReveal 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Restrained Text Shimmer Sweep */
+@keyframes shimmerSweep {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.scada-shimmer-text {
+  background: linear-gradient(90deg, currentColor 0%, rgba(255, 255, 255, 0.85) 50%, currentColor 100%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: shimmerSweep 7s ease-in-out infinite;
+}
+
+/* Industrial Text Glitch */
+@keyframes textGlitch {
+  0%, 93%, 100% {
+    transform: translate(0, 0);
+  }
+  94% {
+    transform: translate(-1.5px, 0.5px);
+  }
+  96% {
+    transform: translate(1.5px, -0.5px);
+  }
+  98% {
+    transform: translate(0, 0);
+  }
+}
+
+.scada-text-glitch {
+  animation: textGlitch 8s ease-in-out infinite;
+}
+
+/* Energy Border Pulse */
+@keyframes energyTrace {
+  0%, 100% {
+    border-color: rgba(8, 145, 178, 0.25);
+    box-shadow: 0 0 0 0 rgba(8, 145, 178, 0.1);
+  }
+  50% {
+    border-color: rgba(8, 145, 178, 0.55);
+    box-shadow: 0 0 10px 1px rgba(8, 145, 178, 0.15);
+  }
+}
+
+.scada-energy-border {
+  animation: energyTrace 4s ease-in-out infinite;
+}
+
+/* Ambient Radial Lighting Glow */
+@keyframes ambientBreathe {
+  0%, 100% {
+    opacity: 0.12;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.22;
+    transform: scale(1.05);
+  }
+}
+
+.scada-ambient-glow {
+  background: radial-gradient(circle, rgba(8, 145, 178, 0.25) 0%, rgba(15, 23, 42, 0) 70%);
+  animation: ambientBreathe 7s ease-in-out infinite;
+}
+
+/* Error Horizontal Shake */
+@keyframes shakeError {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-4px); }
+  40%, 80% { transform: translateX(4px); }
+}
+
+.scada-shake-error {
+  animation: shakeError 0.25s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+/* Stagger Entrance Delays */
+.stagger-1 { animation-delay: 60ms; }
+.stagger-2 { animation-delay: 120ms; }
+.stagger-3 { animation-delay: 180ms; }
+.stagger-4 { animation-delay: 240ms; }
+.stagger-5 { animation-delay: 300ms; }
+
+/* Card Light Follow Radial Glow Overlay */
+.scada-light-follow {
+  position: relative;
+  overflow: hidden;
+}
+
+.scada-light-follow::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    400px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+    rgba(8, 145, 178, 0.12),
+    transparent 60%
+  );
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.scada-light-follow:hover::before {
+  opacity: 1;
+}
+
+/* Text Hover Expansion & Brightness Shift */
+.scada-text-hover {
+  transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), letter-spacing 0.2s ease, color 0.2s ease, text-shadow 0.2s ease;
+}
+
+.scada-text-hover:hover {
+  transform: translateY(-1px) scale(1.01);
+  letter-spacing: 0.03em;
+  color: #0891b2;
+  text-shadow: 0 0 10px rgba(8, 145, 178, 0.2);
+}
+
+/* Link Underline Reveal from Center */
+.scada-link-underline {
+  position: relative;
+  display: inline-block;
+}
+
+.scada-link-underline::after {
+  content: "";
+  position: absolute;
+  bottom: -2px;
+  left: 0;
+  width: 100%;
+  height: 1.5px;
+  background-color: currentColor;
+  transform: scaleX(0);
+  transform-origin: bottom left;
+  transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.scada-link-underline:hover::after {
+  transform: scaleX(1);
+}
+
+/* Button Magnetic & Icon Shift Micro-Animations */
+.scada-btn-magnetic {
+  transition: transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.18s ease, background-color 0.18s ease, border-color 0.18s ease;
+}
+
+.scada-btn-magnetic:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px -2px rgba(8, 145, 178, 0.25);
+}
+
+.scada-btn-magnetic:active {
+  transform: scale(0.98);
+}
+
+.scada-icon-up {
+  transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.group:hover .scada-icon-up,
+button:hover .scada-icon-up,
+a:hover .scada-icon-up {
+  transform: translateY(-2px);
+}
+
+.scada-icon-down {
+  transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.group:hover .scada-icon-down,
+button:hover .scada-icon-down,
+a:hover .scada-icon-down {
+  transform: translateY(2px);
+}
+
+.scada-icon-right {
+  transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.group:hover .scada-icon-right,
+button:hover .scada-icon-right,
+a:hover .scada-icon-right {
+  transform: translateX(2px);
+}
+
+.scada-icon-rotate {
+  transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.group:hover .scada-icon-rotate,
+button:hover .scada-icon-rotate,
+a:hover .scada-icon-rotate {
+  transform: rotate(12deg);
+}
+
+/* Dynamic Card Edge Moving Highlight */
+.scada-card-edge-glow {
+  position: relative;
+}
+
+.scada-card-edge-glow::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: radial-gradient(
+    250px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+    rgba(8, 145, 178, 0.4),
+    transparent 70%
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.scada-card-edge-glow:hover::after {
+  opacity: 1;
+}
+
+/* Route Page Workspace Smooth Transition */
+@keyframes scadaPageEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(8px) scale(0.995);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.scada-page-transition {
+  animation: scadaPageEnter 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, opacity;
+}
+
+/* Login Page Entrance Sequence Stagger */
+@keyframes loginCardEntrance {
+  0% {
+    opacity: 0;
+    transform: translateY(20px) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes loginElementFadeUp {
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-login-card {
+  animation: loginCardEntrance 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.login-stagger-1 { animation: loginElementFadeUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) 0.1s forwards; opacity: 0; }
+.login-stagger-2 { animation: loginElementFadeUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) 0.2s forwards; opacity: 0; }
+.login-stagger-3 { animation: loginElementFadeUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) 0.3s forwards; opacity: 0; }
+.login-stagger-4 { animation: loginElementFadeUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) 0.4s forwards; opacity: 0; }
+.login-stagger-5 { animation: loginElementFadeUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) 0.5s forwards; opacity: 0; }
+
+/* Input Field Subtle 1px Lift on Hover & Focus */
+.scada-input-lift {
+  transition: transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+}
+
+.scada-input-lift:hover {
+  transform: translateY(-1px);
+}
+
+.scada-input-lift:focus {
+  transform: translateY(-1px);
+}
+
+/* Sidebar Active Indicator Motion Transition */
+.scada-active-indicator {
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Accessibility: Full Respect for prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  .animate-subtle-zoom,
+  .animate-laser-scan,
+  .animate-soft-amber-pulse,
+  .animate-soft-emerald-pulse,
+  .animate-slide-up,
+  .animate-page-enter,
+  .scada-page-transition,
+  .animate-login-card,
+  .login-stagger-1,
+  .login-stagger-2,
+  .login-stagger-3,
+  .login-stagger-4,
+  .login-stagger-5,
+  .scada-heading-reveal,
+  .nml-branding-reveal,
+  .scada-shimmer-text,
+  .scada-text-glitch,
+  .scada-energy-border,
+  .scada-ambient-glow,
+  .scada-shake-error,
+  .scada-text-hover,
+  .scada-btn-magnetic,
+  .scada-input-lift,
+  .scada-icon-up,
+  .scada-icon-down,
+  .scada-icon-right,
+  .scada-icon-rotate,
+  .scada-cursor-spotlight,
+  .scada-card-edge-glow::after,
+  .animate-pulse,
+  .animate-spin {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+    filter: none !important;
+    letter-spacing: normal !important;
+    background: none !important;
+    opacity: 1 !important;
+  }
+}
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .print-area, .print-area * {
+    visibility: visible;
+  }
+  .print-area {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+  }
+}
