@@ -172,37 +172,9 @@ function LoginContent() {
             </div>
           )}
 
-          {/* Microsoft Account Primary Auth Button */}
+          {/* Email / Username & Password Credentials Form */}
           <div className="mt-5 space-y-4">
-            <button
-              type="button"
-              onClick={handleMicrosoftLogin}
-              disabled={loading || msLoading}
-              className="w-full bg-white hover:bg-[#F0F6FE] active:bg-[#E2EEFE] text-[#002B5C] font-bold text-sm py-3 px-4 rounded-xl border border-[#003B73]/30 shadow-md hover:shadow-lg hover:border-[#005BAC] transition-all flex items-center justify-center gap-3 disabled:opacity-60 cursor-pointer group scada-btn-magnetic login-stagger-4"
-            >
-              {msLoading ? (
-                <div className="w-5 h-5 border-2 border-[#005BAC] border-t-transparent rounded-full animate-spin"></div>
-              ) : (
-                <svg width="20" height="20" viewBox="0 0 23 23" className="w-5 h-5 shrink-0 transition-transform group-hover:scale-105">
-                  <path fill="#F25022" d="M1 1h10v10H1z" />
-                  <path fill="#7FBA00" d="M12 1h10v10H12z" />
-                  <path fill="#00A4EF" d="M1 12h10v10H1z" />
-                  <path fill="#FFB900" d="M12 12h10v10H12z" />
-                </svg>
-              )}
-              <span className="tracking-wide text-sm font-bold">Continue with Microsoft</span>
-            </button>
-
-            {/* Divider */}
-            <div className="relative flex items-center justify-center my-4 login-stagger-4">
-              <div className="border-t border-[#003B73]/20 w-full"></div>
-              <span className="bg-white/90 px-3 text-[11px] font-bold text-[#003B73]/70 uppercase tracking-wider absolute rounded-full">
-                OR
-              </span>
-            </div>
-
-            {/* Email / Username & Password Credentials Form */}
-            <form onSubmit={handleSubmit} className="space-y-4 login-stagger-5">
+            <form onSubmit={handleSubmit} className="space-y-4 login-stagger-4">
               <div>
                 <label className="block text-[11px] font-bold uppercase tracking-wider text-[#003B73] mb-1.5">
                   Email / Username <span className="text-red-500">*</span>
@@ -256,7 +228,7 @@ function LoginContent() {
               {/* PSU Blue Primary Submit Button (#005BAC) */}
               <button
                 type="submit"
-                disabled={loading || msLoading}
+                disabled={loading}
                 className="w-full bg-[#005BAC] hover:bg-[#004A8F] active:bg-[#003B73] text-white font-bold text-xs sm:text-sm py-3 px-4 rounded-xl shadow-lg hover:shadow-xl transition-all flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer scada-btn-magnetic group"
               >
                 {loading ? (

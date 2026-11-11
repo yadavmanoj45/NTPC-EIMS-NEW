@@ -346,11 +346,31 @@ export default function DashboardPage() {
                         ))}
                       </Pie>
                       <Tooltip
-                        contentStyle={{ backgroundColor: "#0f172a", borderColor: "#334155", color: "#fff", borderRadius: "8px" }}
-                        formatter={(val: any, name: any) => [
-                          `${val} items (${totalCategoryItemsCount > 0 ? Math.round((Number(val) / totalCategoryItemsCount) * 100) : 0}%)`,
-                          name,
-                        ]}
+                        wrapperStyle={{ outline: "none" }}
+                        content={({ active, payload }) => {
+                          if (active && payload && payload.length) {
+                            const data = payload[0];
+                            const val = Number(data.value || 0);
+                            const pct = totalCategoryItemsCount > 0 ? Math.round((val / totalCategoryItemsCount) * 100) : 0;
+                            const fill = data.payload?.fill || (typeof data.color === "string" ? data.color : "#0284c7");
+                            return (
+                              <div className="bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 p-2.5 rounded-lg text-xs shadow-lg border border-slate-200 dark:border-slate-700 min-w-[150px]">
+                                <div className="flex items-center gap-2 mb-1.5 font-bold">
+                                  <span
+                                    className="w-2.5 h-2.5 rounded-full flex-shrink-0"
+                                    style={{ backgroundColor: fill }}
+                                  />
+                                  <span className="truncate text-slate-900 dark:text-white">{data.name}</span>
+                                </div>
+                                <div className="flex items-center justify-between font-mono text-[11px] text-slate-600 dark:text-slate-300">
+                                  <span className="font-semibold text-cyan-600 dark:text-cyan-400">{val} items</span>
+                                  <span className="text-slate-500 dark:text-slate-400 font-normal">({pct}%)</span>
+                                </div>
+                              </div>
+                            );
+                          }
+                          return null;
+                        }}
                       />
                     </PieChart>
                   </ResponsiveContainer>
@@ -421,15 +441,20 @@ export default function DashboardPage() {
                     />
                     <YAxis tick={{ fontSize: 10, fill: "#94a3b8" }} />
                     <Tooltip
+                      wrapperStyle={{ outline: "none" }}
                       content={({ active, payload }) => {
                         if (active && payload && payload.length) {
                           const data = payload[0].payload;
                           return (
-                            <div className="bg-slate-900 text-white p-2.5 rounded-md text-xs shadow-lg space-y-1 border border-slate-700">
-                              <p className="font-bold text-cyan-400">{data.fullName}</p>
-                              <p className="text-slate-300">Item Code: <span className="font-mono text-white">{data.itemCode}</span></p>
-                              <p className="text-slate-300">Category: <span className="text-white">{data.category}</span></p>
-                              <p className="text-emerald-400 font-bold">
+                            <div className="bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 p-2.5 rounded-lg text-xs shadow-lg space-y-1 border border-slate-200 dark:border-slate-700 min-w-[160px]">
+                              <p className="font-bold text-cyan-700 dark:text-cyan-400">{data.fullName}</p>
+                              <p className="text-slate-600 dark:text-slate-300 text-[11px]">
+                                Item Code: <span className="font-mono font-semibold text-slate-800 dark:text-slate-100">{data.itemCode}</span>
+                              </p>
+                              <p className="text-slate-600 dark:text-slate-300 text-[11px]">
+                                Category: <span className="font-medium text-slate-800 dark:text-slate-100">{data.category}</span>
+                              </p>
+                              <p className="text-emerald-600 dark:text-emerald-400 font-bold text-[11px] pt-1 border-t border-slate-100 dark:border-slate-800">
                                 Current Stock: {data.quantity} {data.unit}
                               </p>
                             </div>
